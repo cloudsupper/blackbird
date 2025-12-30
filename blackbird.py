@@ -209,7 +209,7 @@ def initiate():
 
     # Allow standard provider-specific env vars to implicitly select provider
     if not getattr(args, "ai_provider", None):
-        if (os.getenv("OPENROUTER_API_KEY") or os.getenv("OPENROUTER_KEY")) and config.ai_provider == "blackbird":
+        if os.getenv("OPENROUTER_API_KEY") and config.ai_provider == "blackbird":
             config.ai_provider = "openrouter"
         elif (
             (os.getenv("OPENAI_API_KEY") or os.getenv("OPENAI_KEY"))
