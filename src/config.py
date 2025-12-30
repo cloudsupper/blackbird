@@ -35,5 +35,23 @@ FONT_BOLD_FILE = "Montserrat-Bold.ttf"
 FONT_NAME_REGULAR = "Montserrat"
 FONT_NAME_BOLD = "Montserrat-Bold"
 
-aiModel = None
+# AI configuration defaults
+# Provider:
+#   - "blackbird": legacy backend using API_URL + /analyze
+#   - "openai": OpenAI-compatible API using OPENAI_API_KEY / OPENAI_KEY
+#   - "openrouter": OpenRouter API using OPENROUTER_KEY
+#   - "custom": arbitrary OpenAI-compatible endpoint
+ai_provider = "blackbird"
+ai_base_url = None
+ai_endpoint = None
+ai_model = None
+
+# Optional explicit API key (overrides env and legacy key file)
+ai_api_key = None
+
+# Prompt configuration
+ai_system_prompt = None
+ai_system_prompt_file = None
+
+# Last AI analysis result stored for current run
 ai_analysis = None

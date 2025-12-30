@@ -40,6 +40,7 @@ def initiate():
         prog="blackbird",
         description="An OSINT tool to search for accounts by username in social networks.",
     )
+    # --- Core arguments ---
     parser.add_argument(
         "-u",
         "--username",
@@ -133,6 +134,41 @@ def initiate():
     )
     args = parser.parse_args()
 
+    # --- AI configuration arguments ---
+    parser.add_argument(
+        "--ai-provider",
+        choices=["blackbird", "openai", "openrouter", "custom"],
+        help="AI provider backend. Default: blackbird.",
+    )
+    parser.add_argument(
+        "--ai-base-url",
+        help="Base URL for OpenAI-like APIs (e.g. https://api.openai.com/v1).",
+    )
+    parser.add_argument(
+        "--ai-endpoint",
+        help="Endpoint path for OpenAI-like APIs (e.g. /chat/completions).",
+    )
+    parser.add_argument(
+        "--ai-model",
+        help="Model name for OpenAI-like APIs (e.g. gpt-4o-mini).",
+    )
+    parser.add_argument(
+        "--ai-system-prompt-file",
+        help=(
+            "Path to a file containing a custom system prompt for AI OSINT "
+            "profiling."
+        ),
+    )
+    parser.add_argument(
+        "--ai-api-key",
+        help=(
+            "Explicit API key for AI provider (overrides env vars and the "
+            "legacy .ai_key.json file)."
+        ),
+    )
+
+    args = parser.parse_args()
+
     # Store the necessary arguments to config Object
     config.username = args.username
     config.username_file = args.username_file
@@ -156,6 +192,31 @@ def initiate():
     config.about = args.about
     config.instagram_session_id = os.getenv("INSTAGRAM_SESSION_ID")
     config.api_url = os.getenv("API_URL")
+
+    # --- AI configuration wiring ---
+    if getattr(args, "ai_provider", None):
+        config.ai_provider = args.ai_provider
+    else:
+        config.ai_provider = os.getenv("AI_PROVIDER", config.ai_provider)
+
+    config.ai_base_url = args.ai_base_url or os.getenv("AI_BASE_URL", config.ai_base_url)
+    config.ai_endpoint = args.ai_endpoint or os.getenv("AI_ENDPOINT", config.ai_endpoint)
+    config.ai_model = args.ai_model or os.getenv("AI_MODEL", config.ai_model)
+    config.ai_system_prompt_file = (
+        args.ai_system_prompt_file
+        or os.getenv("AI_SYSTEM_PROMPT_FILE", config.ai_system_prompt_file)
+    )
+    config.ai_api_key = args.ai_api_key or os.getenv("AI_API_KEY", config.ai_api_key)
+
+    # Allow standard provider-specific env vars to implicitly select provider
+    if not getattr(args, "ai_provider", None):
+        if os.getenv("OPENROUTER_KEY") and config.ai_provider == "blackbird":
+            config.ai_provider = "openrouter"
+        elif (
+            (os.getenv("OPENAI_API_KEY") or os.getenv("OPENAI_KEY"))
+            and config.ai_provider == "blackbird"
+        ):
+            config.ai_provider = "openai"
 
     config.console = Console()
 
