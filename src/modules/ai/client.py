@@ -41,7 +41,6 @@ Respond in strict JSON with the following keys:
 
 
 def load_system_prompt(config):
-    """Load system prompt from file, config.ai_system_prompt, or default."""
     prompt_file = getattr(config, "ai_system_prompt_file", None)
     if prompt_file and os.path.exists(prompt_file):
         try:
@@ -57,7 +56,6 @@ def load_system_prompt(config):
 
 
 def build_osint_user_content(prompt, config):
-    """Wrap the existing prompt (site names) into a richer OSINT instruction."""
     return (
         "You are given OSINT results for a single subject.\n\n"
         "Platforms where accounts were found (comma-separated list):\n"
