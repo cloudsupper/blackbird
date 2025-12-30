@@ -24,7 +24,7 @@ def resolve_api_key(config):
             return key
 
     if provider == "openrouter":
-        key = os.getenv("OPENROUTER_KEY")
+        key = os.getenv("OPENROUTER_API_KEY") or os.getenv("OPENROUTER_KEY")
         if key:
             return key
 

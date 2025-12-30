@@ -73,7 +73,7 @@ def send_prompt(prompt, config):
         config.console.print(
             ":x: No API key found. For 'blackbird', run with --setup-ai. "
             "For OpenAI/OpenRouter/custom providers, set an appropriate "
-            "environment variable (e.g. OPENAI_API_KEY, OPENROUTER_KEY) "
+            "environment variable (e.g. OPENAI_API_KEY, OPENROUTER_API_KEY) "
             "or use --ai-api-key."
         )
         return None

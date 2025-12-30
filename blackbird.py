@@ -209,7 +209,7 @@ def initiate():
 
     # Allow standard provider-specific env vars to implicitly select provider
     if not getattr(args, "ai_provider", None):
-        if os.getenv("OPENROUTER_KEY") and config.ai_provider == "blackbird":
+        if (os.getenv("OPENROUTER_API_KEY") or os.getenv("OPENROUTER_KEY")) and config.ai_provider == "blackbird":
             config.ai_provider = "openrouter"
         elif (
             (os.getenv("OPENAI_API_KEY") or os.getenv("OPENAI_KEY"))
@@ -303,7 +303,7 @@ if __name__ == "__main__":
             config.console.print(
                 ":x: No API Key found. For 'blackbird' provider, run with --setup-ai. "
                 "For OpenAI/OpenRouter/custom providers, set an appropriate "
-                "environment variable (e.g. OPENAI_API_KEY, OPENROUTER_KEY) "
+                "environment variable (e.g. OPENAI_API_KEY, OPENROUTER_API_KEY) "
                 "or use --ai-api-key."
             )
             sys.exit()
@@ -311,13 +311,13 @@ if __name__ == "__main__":
     if config.setup_ai:
         # --setup-ai only applies to the legacy 'blackbird' provider. For
         # OpenAI-like providers, users should configure API keys via env vars
-        # (e.g. OPENAI_API_KEY, OPENROUTER_KEY) or the --ai-api-key flag.
+        # (e.g. OPENAI_API_KEY, OPENROUTER_API_KEY) or the --ai-api-key flag.
         if getattr(config, "ai_provider", "blackbird") != "blackbird":
             config.console.print(
                 ":warning: --setup-ai is only supported for the 'blackbird' AI provider. "
                 "For OpenAI/OpenRouter/custom providers, please configure API "
                 "keys via environment variables (e.g. OPENAI_API_KEY, "
-                "OPENROUTER_KEY) or the --ai-api-key flag."
+                "OPENROUTER_API_KEY) or the --ai-api-key flag."
             )
             sys.exit()
 
