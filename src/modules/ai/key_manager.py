@@ -9,6 +9,40 @@ import sys
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 KEY_PATH = PROJECT_ROOT / ".ai_key.json"
 
+
+def resolve_api_key(config):
+    """Resolve API key from explicit config, env vars, or legacy key file.
+
+    Priority:
+    1) config.ai_api_key (CLI or AI_API_KEY env)
+    2) Provider-specific env vars (OPENAI_API_KEY/OPENAI_KEY, OPENROUTER_KEY)
+    3) Legacy .ai_key.json file (for blackbird and as fallback)
+    """
+
+    # 1) Explicit key set in config
+    if getattr(config, "ai_api_key", None):
+        return config.ai_api_key
+
+    provider = getattr(config, "ai_provider", "blackbird")
+
+    # 2) Provider-specific env vars
+    if provider == "openai":
+        key = os.getenv("OPENAI_API_KEY") or os.getenv("OPENAI_KEY")
+        if key:
+            return key
+
+    if provider == "openrouter":
+        key = os.getenv("OPENROUTER_KEY")
+        if key:
+            return key
+
+    # 3) Legacy file-based key (primary for blackbird, fallback for custom)
+    file_key = load_api_key_from_file(config)
+    if file_key:
+        return file_key
+
+    return None
+
 def fetch_api_key_from_server(config):
     try:
         headers = {

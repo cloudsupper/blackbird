@@ -132,7 +132,6 @@ def initiate():
     parser.add_argument(
         "--about", action="store_true", help="Show about information and exit."
     )
-    args = parser.parse_args()
 
     # --- AI configuration arguments ---
     parser.add_argument(
@@ -285,22 +284,43 @@ if __name__ == "__main__":
         checkUpdates(config)
 
     if config.ai:
-        config.console.print("[yellow1]:exclamation: By proceeding, you consent to share the found site names with Blackbird AI for analysis.[/yellow1] [Y/n]", end="")
+        config.console.print(
+            "[yellow1]:exclamation: By proceeding, you consent to share OSINT-derived "
+            "metadata (e.g., site names) with the configured AI provider for "
+            "analysis.[/yellow1] [Y/n]",
+            end="",
+        )
         confirm = input(" > ").strip().lower()
 
         if confirm not in ["", "y"]:
             config.console.print(":stop_sign:  Cancelled by user.")
             sys.exit()
 
-        from modules.ai.key_manager import load_api_key_from_file
-        apikey = load_api_key_from_file(config)
+        from modules.ai.key_manager import resolve_api_key
+
+        apikey = resolve_api_key(config)
         if not apikey:
             config.console.print(
-                ":x: No API Key found. Please run with --setup-ai to configure the API Key."
+                ":x: No API Key found. For 'blackbird' provider, run with --setup-ai. "
+                "For OpenAI/OpenRouter/custom providers, set an appropriate "
+                "environment variable (e.g. OPENAI_API_KEY, OPENROUTER_KEY) "
+                "or use --ai-api-key."
             )
             sys.exit()
 
     if config.setup_ai:
+        # --setup-ai only applies to the legacy 'blackbird' provider. For
+        # OpenAI-like providers, users should configure API keys via env vars
+        # (e.g. OPENAI_API_KEY, OPENROUTER_KEY) or the --ai-api-key flag.
+        if getattr(config, "ai_provider", "blackbird") != "blackbird":
+            config.console.print(
+                ":warning: --setup-ai is only supported for the 'blackbird' AI provider. "
+                "For OpenAI/OpenRouter/custom providers, please configure API "
+                "keys via environment variables (e.g. OPENAI_API_KEY, "
+                "OPENROUTER_KEY) or the --ai-api-key flag."
+            )
+            sys.exit()
+
         config.console.print("[yellow1]:exclamation: By continuing, you acknowledge that your IP is registered for API key management and abuse prevention.[/yellow1] [Y/n]", end="")
         confirm = input(" > ").strip().lower()
 
