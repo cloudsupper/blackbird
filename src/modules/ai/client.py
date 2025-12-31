@@ -266,9 +266,9 @@ def _send_prompt_openai_like(prompt, apikey, config, provider):
                     "tags": result_obj.get("tags", []),
                     "risk_flags": result_obj.get("risk_flags", []),
                     "insights": result_obj.get("insights", []),
-                }
+                },
+                "remaining_quota": "N/A",
             },
-            "remaining_quota": "N/A",
         }
 
         show_results(wrapped, config)
@@ -305,7 +305,7 @@ def show_results(results, config):
     ai_tags = results["data"]["result"]["tags"]
     ai_risk_flags = results["data"]["result"]["risk_flags"]
     ai_insights = results["data"]["result"]["insights"]
-    remaining_quota = results["data"]["remaining_quota"]
+    remaining_quota = results["data"].get("remaining_quota", "N/A")
 
     if ai_summary:
         summary_lines = ai_summary.strip().split("\n")
